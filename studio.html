@@ -1,0 +1,226 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Nanda Studio · Конструктор</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#18161c;color:#faf5ee;font:14px Arial,sans-serif}button,select,input,textarea{max-width:100%;font:inherit;color:inherit;background:#2b2731;border:1px solid #48434e;border-radius:10px;padding:10px;cursor:pointer;min-width:0}button:hover,select:hover{border-color:#d7b6fa}button.on,.cta{background:#daf28b;color:#23192b;border-color:transparent}button:disabled{opacity:.4}input,textarea{cursor:text}input[type=color]{height:40px;padding:3px;cursor:pointer}input[type=range]{accent-color:#d3adff;cursor:pointer;padding:0}textarea{resize:vertical;width:100%;line-height:1.35}header,nav,.row,footer{display:flex;align-items:center;flex-wrap:wrap;gap:7px}header{padding:16px 3%;border-bottom:1px solid #403946}header b{font-size:20px;letter-spacing:-1px}i{color:#d6aefe;font:italic 22px Georgia}.push{margin-left:auto}main{display:grid;grid-template-columns:minmax(310px,1fr) minmax(354px,450px);gap:30px;max-width:1300px;margin:0 auto;padding:22px 3%}.stage{text-align:center;position:sticky;align-self:start;top:12px}canvas{display:block;width:min(100%,56vh);margin:12px auto;aspect-ratio:4/5;border-radius:12px;touch-action:none;cursor:grab;box-shadow:0 16px 35px #0003}canvas:active{cursor:grabbing}.stage .row{justify-content:center}aside{background:#211e26;border:1px solid #39333f;border-radius:18px;padding:16px;align-self:start}nav button{flex:1;padding:12px 5px;white-space:nowrap}section{margin:16px 0 0}section[hidden],*[hidden]{display:none}h2{font-size:21px;letter-spacing:-.6px;margin:18px 0 8px}small,p,label{font-size:13px;color:#c7bfce;line-height:1.45}label{display:block;margin:10px 0 5px}label>input:not([type=checkbox]),label>select{display:block;width:100%;margin-top:5px;color:white}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row>select{flex:1}.wide{width:100%}hr{border:0;border-bottom:1px solid #403946;margin:18px 0}#notice,#warn{color:#faca9a;display:block;min-height:17px}#list button{padding:8px 11px}.choose{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.choose button{font-size:12px;padding:7px}.choose b{height:40px;border-radius:6px;display:block;margin-bottom:6px;background:var(--sample)}#styles button{padding:6px 11px;font-size:12px}.thumb{width:72px;height:86px;object-fit:contain;background:#473e54;border-radius:10px}#prompt{font-size:12px}.note{padding:10px 12px;background:#30293b;border-radius:10px;margin-top:12px;color:#ebd6fe}#help{max-width:490px;margin:8px auto}#title{font-size:17px;font-weight:bold}summary{cursor:pointer;color:#d9baff;padding:9px 0}footer{border-top:1px solid #39333f;margin-top:16px;padding-top:12px}#layers button{font-size:12px}#topic{max-width:210px}#asset{border:1px dashed #746080;border-radius:12px;padding:12px}#palette button{width:63px;height:33px;border-radius:9px}#palette button.on{outline:2px solid white;outline-offset:2px}#brief{min-height:66px}
+@media(max-width:760px){header{padding:12px}main{display:block;padding:12px}.stage{position:static}canvas{width:min(100%,45vh)}aside{margin-top:14px}.push{margin:0}header b{width:100%}#topic{max-width:100%}header button{font-size:12px}nav button{font-size:12px}}
+</style>
+<header><b>NANDA <i>Studio</i></b><select id=topic aria-label="Проект"></select><button id=fresh>＋ С нуля</button><button class=push id=load>Открыть JSON</button><button id=save>Сохранить проект</button><button class=cta id=png>PNG ↓</button><button id=jpg>JPEG ↓</button></header>
+<main><div class=stage><div class=row><button id=prev>←</button><span id=title></span><button id=next>→</button></div><canvas width=1080 height=1350 id=cv></canvas><div class=row id=list></div><p id=help>Нажми на текст или Нанди и перетащи. Изменения видны сразу.</p><small id=warn></small></div>
+<aside><nav id=tabs><button data-page="mascot">Нанди</button><button data-page="words">Текст</button><button data-page="visual">Дизайн</button></nav>
+<section id=mascot>
+<h2>Нанди для этой истории</h2><details><summary>Задание для новой позы в чате</summary><label>Тема карусели<textarea id=brief rows=2></textarea></label>
+<label>Что делает Нанди и как реагирует<textarea id=pose rows=2></textarea></label>
+<details id=briefbox><summary>Задание на генерацию</summary><textarea rows=7 id=prompt readonly></textarea></details>
+<div class=row><button id=copy>Копировать задание</button><button id=downloadBrief>Скачать задание</button></div>
+<p>Отправь задание в чат Nanda AI Carousel. Генерация идёт в чате. Готовый PNG с прозрачностью загрузи ниже.</p>
+</details><div id=asset><div class=row><img class=thumb id=portrait alt="Нанди" hidden><small id=assetName></small></div><div class=row><button id=upload class=cta>Загрузить для серии</button><button id=uploadOne>Для слайда</button></div><div class=row><button id=off>Без Нанди</button><button id=restore>Из серии</button><button id=demo>Демо</button></div></div>
+<div id=place><h2>Положение на слайде</h2><div class=row id=pos><button data-pos=left>Слева</button><button data-pos=center>По центру</button><button data-pos=right>Справа</button><button data-pos=close>Крупно</button></div>
+<label>Ширина <output id=scaleOut></output><input id=scale type=range min=15 max=130></label>
+<div class=split><label>По горизонтали<input id=mx type=range min=-70 max=100></label><label>От нижнего края<input id=my type=range min=-55 max=85></label></div>
+<label><input type=checkbox id=flip> Отразить по горизонтали</label><label><input type=checkbox id=front> Поверх текста</label><button id=allPos>Повторить позицию во всей серии</button></div>
+</section>
+<section id=words hidden><h2>Текстовые слои</h2><div id=layers class=row></div><small id=sourceNote></small><div id=variants></div>
+<div id=form><label>Текст выбранного слоя<textarea rows=4 id=content></textarea></label><div class=row><select id=font aria-label="Шрифт"><option>Arial</option><option>Georgia</option><option>Impact</option><option>Verdana</option><option>Courier New</option><option>Times New Roman</option></select><button id=bold>Ж</button><button id=italic>К</button><input type=color id=color title="Цвет текста"></div>
+<div class=split><label>Размер, px<input type=number min=12 max=280 id=size></label><label>Интерлиньяж<input type=number min=.8 max=2 step=.05 id=leading></label></div>
+<label>Ширина строки <output id=widthOut></output><input type=range min=10 max=100 id=width></label>
+<div class=split><label>Слева, %<input id=tx type=number min=-50 max=100></label><label>Сверху, %<input id=ty type=number min=-50 max=100></label></div>
+<label>Выравнивание<select id=align><option value=left>По левому краю</option><option value=center>По центру</option><option value=right>По правому краю</option></select></label>
+<label><input type=checkbox id=badge> Цветная плашка</label><label><input type=checkbox id=visible> Показывать слой</label></div>
+<div class=row><button id=add>＋ Текст</button><button id=clone>Дублировать</button><button id=del>Удалить слой</button></div><p>Редактируются и мелкие подписи, и текст внутри примеров. Нумерацию можно заменить вручную.</p></section>
+<section id=visual hidden><h2>Фон</h2><div class=choose id=bg></div>
+<div class=split><label>Основа<input id=base type=color></label><label>Второй цвет<input id=accent type=color></label></div><label>Выраженность фона<input type=range id=amount min=0 max=100></label>
+<div class=row><button id=photo>Своя фотография</button><button id=noPhoto>Убрать фото</button></div>
+<h2>Палитра</h2><div id=palette class=row></div><p>Палитра меняет цвета фона, букв и плашек. Размер и положение сохраняются.</p>
+<h2>Композиция</h2><div class=row id=styles></div><p>Меняет расположение и шрифты основных слоёв. Твой текст остаётся на месте в редакторе.</p>
+<div class=row><button id=allStyle>Применить фон и цвета ко всем</button></div>
+<h2>Иллюстрация</h2><button id=pic>Загрузить картинку или скриншот</button><div id=picture hidden><label>Ширина<input id=pw type=range min=8 max=130></label><label>Наклон<input id=rot type=range min=-30 max=30></label><label><input type=checkbox id=above> Поверх Нанди</label><button id=rmPic>Удалить иллюстрацию</button></div></section>
+<footer><button id=newSlide>＋ Слайд</button><button id=dupSlide>Копия</button><button id=back>←</button><button id=forward>→</button><button id=remove>Удалить</button></footer><p id=notice></p><small>1080 × 1350 · Сохрани проект в JSON перед закрытием. Отдельные изображения остаются внутри файла.</small>
+</aside></main><input type=file hidden id=picker>
+<script>
+const lib=/*COPY*/null,demos=['@COVER@','@INSIDE@'],get=id=>document.getElementById(id),cv=get('cv'),c=cv.getContext('2d'),W=1080,H=1350
+const palettes=[['#301638','#b677db','#fff0db','#d9ef80'],['#fcf1db','#d1aafa','#301639','#47245b'],['#dfcef9','#ad7ceb','#241431','#381449'],['#dff390','#f7f4dd','#202420','#421a42'],['#13171f','#3757bb','#ecf6ff','#e5fc7f']]
+const poses=['Нанди растерянно сравнивает две карточки с разными формами букв. Без надписей.','Нанди смотрит через лупу, удивлённо приподняв бровь.','Нанди разглядывает этикетку банки с подозрением.','Нанди закрывает уши ладонями и щурится.','Нанди пытается уместить ещё одну карточку в стопку.','Нанди держит кота с пятном на носу и смотрит на свет слева.','Нанди показывает две папки, пытаясь понять, где финальная версия.','Нанди приподнимает угол пустой карточки, под ней ещё одна.']
+const roles=['Студия','Рубрика','Заголовок','Текст','Номер','Пример 1','Пример 2','Подпись']
+function layer(r,t,x,y,w,size,extra={}){return {r,t,x,y,w,size,font:'Arial',bold:true,italic:false,align:'left',leading:1.06,visible:true,badge:false,color:null,...extra}}
+function slide(h='',body='',i=0,category='ДИЗАЙН',example=[]){
+ const first=i===0
+ let layers=[layer(0,'NANDA STUDIO',6,5,47,26),layer(1,category.toUpperCase(),51,5,43,25,{align:'right'}),layer(2,h,6,13,88,first?105:78,{leading:1.01}),layer(3,body,6,first?60:example.length?54:36,first?37:example.length?45:77,first?43:39,{bold:first,leading:1.15}),layer(4,'',6,93,26,25)]
+ example.forEach((t,j)=>layers.push(layer(j+5,t,8+45*j,36,39,53,{badge:true,align:'center',font:j?'Arial':'Georgia',italic:!j})))
+ return {layers,style:[...palettes[first?0:1]],bg:first?1:2,amount:first?69:21,m:{asset:'series',x:first?42:54,y:0,w:first?61:48,flip:false,front:false},pic:null,photo:null}
+}
+function make(i){
+ let d=lib[i],slides=d?[slide(d[3][0],d[4],0,d[1]),...d[5].map(([h,t],j)=>slide(h,t,j+1,d[1],j?[]:[d[6],d[7]]))]:[slide('Заголовок','Подзаголовок'),slide('Заголовок','Основная мысль',1)]
+ if(d){slides[0].m.asset='demo0';slides.slice(1).forEach(s=>s.m.asset='demo1');if(i===1)slides[1].layers.slice(5).forEach((l,j)=>{l.badgeColor=j?'#36213b':'#ded6cf';l.color='#ffffff'});if(i===7){slides[1].layers[5].t='Цвет и\nформа';slides[1].layers[6].t='Цвет\nи форма'}}
+ return {v:2,key:i,brief:d?d[2]+' · '+d[4]:'',pose:poses[i]||'',slides,assets:{},series:null}
+}
+const ready=/*READY*/null
+function prepared(d){
+ const slides=d.slides.map((x,i)=>{
+ let s=slide(x.title[0],x.body[0],i,x.category,x.examples)
+ for(let [j,v] of [[2,x.title],[3,x.body]])s.layers[j].variants=v
+ Object.assign(s.layers[3],{w:i?44:36,y:i?52:57})
+ Object.assign(s.m,{x:i?54:44,w:i?45:55},x.position)
+ if(x.mascot)s.m.asset=x.mascot
+ if(x.picture)s.pic={x:8,y:34,w:40,rot:0,above:false,...x.picture}
+ s.source=x.source
+ for(let [j,a] of Object.entries(x.layout||{}))Object.assign(s.layers[j],a)
+ return s})
+ return {v:2,key:-3,slides,assets:d.assets,brief:d.brief,pose:d.pose||'',series:d.mascot}
+}
+const projects={},cache=new Map()
+let project=projects[0]=make(0),index=0,selected=2,page='mascot',hits=[],drag=null
+const S=()=>project.slides[index],T=()=>S().layers[selected],M=()=>S().m,asset=()=>M().asset==='series'?project.series:M().asset
+function prompt(){get('prompt').value='Создай отдельную Нанди для карусели «'+project.brief+'». '+project.pose+' Используй утверждённый ориентир по рисовке Nanda Studio. Сливовое каре, белая заколка-курсор, фиолетовые глаза, овсяное худи. Сохрани пропорции, полутона и матовые складки. Поясной портрет, голова, уши и руки целиком, низ торса до нижнего края. Прозрачный PNG без фона, текста, рамок и логотипов. Покажи персонажа отдельно до расстановки на слайдах.'}
+function img(id){
+ if(!id)return null
+ let src=id==='demo0'?demos[0]:id==='demo1'?demos[1]:project.assets[id];if(!src)return null
+ if(!cache.has(src)){const im=new Image();cache.set(src,im);im.onload=paint;im.onerror=()=>get('notice').textContent='Не удалось прочесть изображение';im.src=src}
+ const im=cache.get(src);return im.naturalWidth?im:null
+}
+function background(s){
+ let [b,a]=s.style;c.fillStyle=b;c.fillRect(0,0,W,H)
+ let im=img(s.photo)
+ if(im){let k=Math.max(W/im.width,H/im.height);c.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);c.fillStyle=b;c.globalAlpha=s.amount/100;c.fillRect(0,0,W,H);c.globalAlpha=1}
+ if(!s.bg)return
+ c.save();c.globalAlpha=s.amount/100;c.fillStyle=c.strokeStyle=a
+ if(s.bg===1){let g=c.createRadialGradient(850,970,26,850,970,920);g.addColorStop(0,a);g.addColorStop(1,a+'00');c.fillStyle=g;c.fillRect(0,0,W,H)}
+ if(s.bg===2){let x=42;for(let k=0;k<19000;k++){x=x*16807%2147483647;let p=x%W;x=x*16807%2147483647;c.fillRect(p,x%H,3,3)}}
+ if(s.bg===3){c.lineWidth=2;for(let j=0;j<H;j+=72){c.beginPath();c.moveTo(0,j);c.lineTo(W,j);c.moveTo(j,0);c.lineTo(j,H);c.stroke()}}
+ if(s.bg===4){for(let k=0;k<5;k++){c.beginPath();c.arc(846,998,292+k*89,0,Math.PI*2);c.lineWidth=k===0?148:5;c.stroke()}}
+ if(s.bg===5){c.beginPath();c.moveTo(0,980);for(let x=0;x<=W;x+=10)c.lineTo(x,963-.24*x+10*Math.sin(x*.4)+8*Math.cos(x*4));c.lineTo(W,H);c.lineTo(0,H);c.fill()}
+ c.restore()
+}
+function layoutText(l){
+ let size=l.size,lines=[],max=l.w*W/100
+ for(;;){
+ c.font=(l.italic?'italic ':'')+(l.bold?'bold ':'')+size+'px "'+l.font+'", sans-serif';lines=[]
+ for(const paragraph of l.t.split('\n')){let s='';for(const word of paragraph.split(/ +/)){if(s&&c.measureText(s+' '+word).width>max){lines.push(s);s=word}else s+=(s?' ':'')+word}lines.push(s)}
+ if(size<=24||((l.r!==2||lines.length*size*l.leading<=H*(index===0?.32:.19))&&lines.every(x=>c.measureText(x).width<=max)))break
+ size-=1
+ }
+ return {size,lines,max}
+}
+function paint(){
+ const s=S(),warn=[];hits=[];background(s)
+ function picture(){
+ let p=s.pic,im=p&&img(p.id);if(!im)return
+ let w=W*p.w/100,h=w*im.height/im.width,x=p.x*W/100,y=p.y*H/100
+ c.save();c.translate(x+w/2,y+h/2);c.rotate(p.rot*Math.PI/180);c.drawImage(im,-w/2,-h/2,w,h);c.restore();hits.push({type:'pic',x,y,w,h})
+ }
+ function nandi(){
+ let m=s.m,im=img(asset());if(!im)return
+ let w=m.w*W/100,h=w*im.height/im.width,x=m.x*W/100,y=H-h-m.y*H/100
+ c.save();if(m.flip){c.translate(2*x+w,0);c.scale(-1,1)}c.drawImage(im,x,y,w,h);c.restore();hits.push({type:'m',x,y,w,h})
+ }
+ if(!s.pic?.above)picture();if(!s.m.front)nandi();if(s.pic?.above)picture()
+ let bounds=[]
+ s.layers.forEach((l,i)=>{
+ if(!l.visible||!l.t)return
+ let {lines,size,max}=layoutText(l),x=l.x*W/100,y=l.y*H/100,h=lines.length*size*l.leading
+ if(l.badge){c.fillStyle=l.badgeColor||s.style[3];c.beginPath();c.roundRect(x-14,y-19-(l.diagram?(56.18-h)/2:0),max+28,(l.diagram?56.18:h)+38,18);c.fill()}
+ c.textAlign=l.align;c.textBaseline='middle';c.fillStyle=l.color||(l.badge?s.style[0]:s.style[2])
+ let z=l.align==='center'?.5:l.align==='right'?1:0
+ lines.forEach((t,n)=>c.fillText(t,x+max*z,y+(n+.5)*size*l.leading))
+ let width=Math.max(...lines.map(t=>c.measureText(t).width)),rect={type:'text',i,x:x+(max-width)*z,y,w:width,h}
+ if(rect.x<0||rect.x+width>W+1||y<0||y+h>H)warn.push('За краем: '+roles[l.r])
+ if(bounds.some(b=>b.x<rect.x+rect.w&&rect.x<b.x+b.w&&b.y<y+h&&y<b.y+b.h))warn.push('Текст пересекается: '+roles[l.r])
+ bounds.push(rect);hits.push(rect)
+ if(size<l.size&&page==='words'&&i===selected)warn.push('Автоподбор до '+size+' px')
+ })
+ if(s.m.front)nandi()
+ get('warn').textContent=warn.join(' · ')
+}
+const rolesBg=['Плоский','Свет','Бумага','Сетка','Орбиты','Разрыв']
+const btn=(s,fn,on=false)=>{const b=document.createElement('button');b.textContent=s;b.onclick=fn;b.className=on?'on':'';return b}
+function list(id,items,fn,active){get(id).replaceChildren(...items.map((v,n)=>btn(v,()=>fn(n),n===active)))}
+function showTab(id){page=id;for(const el of document.querySelectorAll('section'))el.hidden=el.id!==id;for(let b of get('tabs').children)b.classList.toggle('on',b.dataset.page===id);sync()}
+function sync(){
+ const s=S(),l=T(),m=M(),a=asset()
+ get('title').textContent='Слайд '+(index+1)+' из '+project.slides.length;get('topic').value=project.key
+ list('list',project.slides.map((_,n)=>String(n+1).padStart(2,'0')),go,index)
+ get('back').disabled=!index;get('forward').disabled=index===project.slides.length-1;get('remove').disabled=project.slides.length<2
+ get('brief').value=project.brief;get('pose').value=project.pose;prompt()
+ get('place').hidden=!a;get('portrait').hidden=!a
+ let demo=a==='demo0'||a==='demo1'
+ if(a)get('portrait').src=demo?demos[+a.at(-1)]:project.assets[a]
+ get('assetName').textContent=demo?'Демо · из предыдущей серии':a?m.asset==='series'?'Нанди этой серии':'Отдельная поза':'Персонаж не выбран'
+ get('restore').disabled=!project.series
+ for(let [k,v] of Object.entries({scale:m.w,mx:m.x,my:m.y,base:s.style[0],accent:s.style[1],amount:s.amount,pw:s.pic?.w||50,rot:s.pic?.rot||0}))get(k).value=v
+ get('flip').checked=m.flip;get('front').checked=m.front;get('above').checked=!!s.pic?.above;get('picture').hidden=!s.pic;get('scaleOut').value=m.w+'%'
+ list('layers',s.layers.map((t,i)=>(t.visible?'':'○ ')+(roles[t.r]||'Текст')+(t.r===7?' '+(i+1):'')),n=>{selected=n;sync()},selected)
+ get('form').hidden=!l;get('clone').disabled=get('del').disabled=!l
+ get('variants').replaceChildren()
+ if(l){
+ get('sourceNote').textContent=s.source||''
+ if(Array.isArray(l.variants))l.variants.forEach((t,n)=>{let b=btn((n+1)+' · '+t,()=>{l.t=t;sync()},l.t===t);b.classList.add('wide');get('variants').append(b)})
+ else if(l.r===2&&index===0&&lib[project.source??project.key]){
+ let label=document.createElement('label');label.textContent='Заменить заголовок';get('variants').append(label)
+ lib[project.source??project.key][3].forEach((t,n)=>{let b=btn('H'+(n+1)+' · '+t,()=>{l.t=t;sync()},l.t===t);b.classList.add('wide');get('variants').append(b)})}
+ for(let [k,v] of Object.entries({content:l.t,font:l.font,color:l.color||(l.badge?s.style[0]:s.style[2]),size:l.size,leading:l.leading,width:l.w,tx:l.x,ty:l.y,align:l.align}))get(k).value=v
+ get('widthOut').value=l.w+'%';for(let k of ['bold','italic'])get(k).classList.toggle('on',l[k]);for(let k of ['visible','badge'])get(k).checked=l[k]
+ }
+ list('bg',rolesBg,n=>{s.bg=n;sync()},s.bg)
+ const col=s.style[0],acc=s.style[1],samples=[col,'radial-gradient(circle at 80% 70%,'+acc+','+col+')','radial-gradient('+acc+' 1px,transparent 1px) 0 0/5px 5px '+col,'repeating-linear-gradient(90deg,transparent 0 9px,'+acc+' 9px 10px),repeating-linear-gradient(transparent 0 9px,'+acc+' 9px 10px) '+col,'repeating-radial-gradient(circle at 70% 80%,'+col+' 0 8px,'+acc+' 9px 10px)','linear-gradient(165deg,'+col+' 55%,'+acc+' 56%)']
+ Array.from(get('bg').children).forEach((b,j)=>{const el=document.createElement('b');el.style.background=samples[j];b.prepend(el)})
+ list('palette',palettes.map(()=>''),n=>{s.style=[...palettes[n]];s.layers.forEach(x=>{if(!x.diagram){x.color=null;delete x.badgeColor}});sync()},palettes.findIndex(p=>p.join()===s.style.join()))
+ Array.from(get('palette').children).forEach((b,i)=>{b.title=['Слива','Ваниль','Сирень','Лайм','Ночь'][i];b.setAttribute('aria-label',b.title);b.style.background='linear-gradient(110deg,'+palettes[i][0]+' 50%,'+palettes[i][1]+' 51% 75%,'+palettes[i][3]+' 76%)'})
+ paint()
+}
+function go(n){index=Math.max(0,Math.min(n,project.slides.length-1));selected=Math.max(0,S().layers.findIndex(l=>l.r===2));sync()}
+get('tabs').onclick=e=>{if(e.target.dataset.page)showTab(e.target.dataset.page)}
+for(let [i,name] of [...lib.map((r,i)=>[i,r[0]+' · '+r[2]]),[-1,'Своя карусель'],[-2,'Из файла']])get('topic').add(new Option(name,i))
+function openProject(i){project=projects[i]??=make(i);page=project.slides[0].layers.some(l=>l.variants)?'words':'mascot';index=0;selected=2;showTab(page)}
+get('topic').onchange=e=>{let i=+e.target.value;if(i===-2&&!projects[-2]){e.target.value=project.key;get('load').click()}else openProject(i)}
+get('fresh').onclick=()=>{if(projects[-1]&&!confirm('Начать заново? Сохрани предыдущий проект «Своя карусель», если он нужен.'))return;delete projects[-1];openProject(-1)}
+get('prev').onclick=()=>go(index-1);get('next').onclick=()=>go(index+1)
+get('newSlide').onclick=()=>{let s=slide('Заголовок','Основная мысль',1);s.style=[...S().style];s.bg=S().bg;project.slides.splice(index+1,0,s);go(index+1)}
+get('dupSlide').onclick=()=>{project.slides.splice(index+1,0,structuredClone(S()));go(index+1)}
+for(let [id,n] of [['back',-1],['forward',1]])get(id).onclick=()=>{let a=project.slides;[a[index],a[index+n]]=[a[index+n],a[index]];go(index+n)}
+get('remove').onclick=()=>{if(project.slides.length>1&&confirm('Удалить эту карточку?')){project.slides.splice(index,1);go(index)}}
+for(let k of ['brief','pose'])get(k).oninput=e=>{project[k]=e.target.value;prompt()}
+function download(name,blob){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+get('copy').onclick=async()=>{try{await navigator.clipboard.writeText(get('prompt').value);get('copy').textContent='Скопировано'}catch{get('briefbox').open=true;get('prompt').select()}}
+get('downloadBrief').onclick=()=>download('Nandi.txt',new Blob([get('prompt').value],{type:'text/plain'}))
+function file(accept,fn){let el=get('picker');el.value='';el.accept=accept;el.onchange=async()=>{if(el.files[0])try{await fn(el.files[0])}catch(err){get('notice').textContent='Ошибка: '+err.message}};el.click()}
+for(let k of ['upload','uploadOne','pic','photo'])get(k).onclick=()=>file('image/png,image/webp,image/jpeg',async f=>{
+ if(!/^image\/(png|webp|jpeg)$/.test(f.type))throw Error('Нужен PNG, JPG или WebP')
+ const url=await new Promise((ok,fail)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=fail;fr.readAsDataURL(f)})
+ let test=new Image();test.src=url;await test.decode()
+ let id='asset'+Date.now();project.assets[id]=url
+ if(k==='upload'){project.series=id;project.slides.forEach(s=>s.m.asset='series')}
+ if(k==='uploadOne')M().asset=id
+ if(k==='photo')S().photo=id
+ if(k==='pic')S().pic={id,w:57,x:6,y:34,rot:0,above:false}
+ sync()
+})
+get('off').onclick=()=>{M().asset=null;sync()};get('restore').onclick=()=>{M().asset='series';sync()};get('demo').onclick=()=>{M().asset=index?'demo1':'demo0';sync()}
+get('pos').onclick=e=>{let key=e.target.dataset.pos;if(!key)return;let m=M();m.w=key==='close'?81:56;m.x=key==='left'?-2:key==='center'?22:key==='close'?23:46;m.y=0;sync()}
+get('allPos').onclick=()=>{for(let s of project.slides)s.m={...M(),asset:s.m.asset};sync()}
+for(let [id,key] of Object.entries({scale:'w',mx:'x',my:'y',flip:'flip',front:'front'}))get(id).oninput=e=>{M()[key]=e.target.type==='checkbox'?e.target.checked:+e.target.value;get('scaleOut').value=M().w+'%';paint()}
+for(let [id,k] of Object.entries({content:'t',font:'font',color:'color',size:'size',leading:'leading',width:'w',tx:'x',ty:'y',align:'align',visible:'visible',badge:'badge'}))get(id).oninput=e=>{let t=e.target;if(!t.checkValidity()||t.type==='number'&&!t.value)return;T()[k]=['number','range'].includes(t.type)?+t.value:t.type==='checkbox'?t.checked:t.value;get('widthOut').value=T().w+'%';paint()}
+for(let k of ['bold','italic'])get(k).onclick=()=>{T()[k]=!T()[k];sync()}
+get('add').onclick=()=>{selected=S().layers.push(layer(7,'Новая подпись',6,47,60,38))-1;sync()}
+get('clone').onclick=()=>{selected=S().layers.push({...T(),r:7,y:Math.min(T().y+8,90)})-1;sync()}
+get('del').onclick=()=>{S().layers.splice(selected,1);selected=Math.max(0,selected-1);sync()}
+get('noPhoto').onclick=()=>{S().photo=null;paint()};get('rmPic').onclick=()=>{S().pic=null;sync()}
+for(let [id,k] of Object.entries({rot:'rot',pw:'w',above:'above'}))get(id).oninput=e=>{S().pic[k]=id==='above'?e.target.checked:+e.target.value;paint()}
+get('amount').oninput=e=>{S().amount=+e.target.value;paint()}
+for(let [n,id] of ['base','accent'].entries()){get(id).oninput=e=>{S().style[n]=e.target.value;paint()};get(id).onchange=sync}
+get('allStyle').onclick=()=>{for(let s of project.slides){s.style=[...S().style];s.bg=S().bg;s.amount=S().amount;s.photo=S().photo;for(let l of s.layers){if(!l.diagram){l.color=null;delete l.badgeColor}}}sync()}
+list('styles',['Слева','Справа','По центру','Журнал','Плакат','Цитата'],n=>{
+ let right=n===1,center=n===2,ex=S().layers.some(l=>l.r===5&&l.visible)
+ for(let l of S().layers){
+ if(l.r===2)Object.assign(l,{x:6,y:13,w:88,font:n===3?'Georgia':n===4?'Impact':'Arial',italic:n===3,bold:n!==3,align:right?'right':center?'center':'left',badge:n===5,size:index?75:98,color:null})
+ if(l.r===3)Object.assign(l,{x:right?51:6,w:43,y:ex?54:48,align:right?'right':'left',size:38})
+ }
+ Object.assign(M(),{x:right?-3:51,w:52,y:0});sync()
+})
+function point(e){let r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+cv.onpointerdown=e=>{let [x,y]=point(e),hit=[...hits].reverse().find(b=>x>=b.x&&y>=b.y&&x<=b.x+b.w&&y<=b.y+b.h);if(!hit)return
+ if(hit.type==='text')selected=hit.i;let o=hit.type==='text'?T():hit.type==='pic'?S().pic:M();drag={obj:o,x,y,left:o.x,top:o.y,m:hit.type==='m'};cv.setPointerCapture(e.pointerId);showTab(hit.type==='text'?'words':hit.type==='pic'?'visual':'mascot')}
+cv.onpointermove=e=>{if(!drag)return;let [x,y]=point(e),o=drag.obj;o.x=Math.round(Math.min(97,Math.max(-50,drag.left+(x-drag.x)/W*100)));o.y=Math.round(Math.min(97,Math.max(-50,drag.top+(y-drag.y)/H*100*(drag.m?-1:1))));paint()}
+cv.onpointerup=cv.onpointercancel=()=>{if(drag){drag=null;sync()}}
+get('save').onclick=()=>{let out={...project,assets:{}};for(let s of project.slides)for(let k of [s.pic?.id,s.photo,s.m.asset,project.series])if(project.assets[k])out.assets[k]=project.assets[k];download('Nanda-project.json',new Blob([JSON.stringify(out)],{type:'application/json'}))}
+get('load').onclick=()=>file('.json',async f=>{let a=JSON.parse(await f.text());if(a.v!==2||!a.slides?.length||!a.slides.every(s=>s.m&&Array.isArray(s.layers)&&s.layers.every(l=>typeof l.t==='string'&&Number.isFinite(l.size)&&l.size>=12&&l.size<=280)&&s.style?.every(t=>/^#[0-9a-f]{6}$/i.test(t)))||!Object.values(a.assets).every(url=>/^data:image\/(png|jpeg|webp);base64,/.test(url)))throw Error('Нужен файл Nanda-project.json');projects[-2]=a;a.source??=a.key;a.key=-2;openProject(-2)})
+for(let fmt of ['png','jpg'])get(fmt).onclick=()=>{if([asset(),S().photo,S().pic?.id].some(x=>x&&!img(x))){get('notice').textContent='Дождись загрузки изображений';return}paint();cv.toBlob(blob=>download('Nanda-'+String(index+1).padStart(2,'0')+'.'+fmt,blob),fmt==='jpg'?'image/jpeg':'image/png',.95)}
+if(ready){projects[-3]=prepared(ready);get('topic').add(new Option(ready.brief,-3));get('demo').hidden=true;openProject(-3)}else showTab('mascot')
+</script></html>
