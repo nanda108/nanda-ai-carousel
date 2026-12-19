@@ -1,0 +1,4 @@
+interface:
+  display_name: Nanda AI Carousel
+  short_description: "Редактура и дизайн каруселей Nanda Studio"
+  default_prompt: "Используй $nanda-ai-carousel и предложи три подачи, закончи редактуру Humanizer RU, затем подбери композиции."
